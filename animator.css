@@ -1,0 +1,352 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* The view toggles in a row, with the canvas directly below them. */
+.canvas-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.view-toggles {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+}
+.toggle-btn {
+  padding: 3px 10px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #2a2a4a;
+  color: #e8d8b0;
+  font-family: monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.toggle-btn:hover { background: #3a3a6a; }
+.toggle-btn[aria-pressed="true"] { border-color: #89ddff; }
+
+/* A centred square that fits the (possibly non-square) animation area, below
+   the 28px row of view toggles and the 6px gap. Give your <canvas> this class,
+   so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, calc(100cqh - 34px));
+  height: min(100cqw, calc(100cqh - 34px));
+  /* Drawing on the canvas: a pen cursor, and no touch scrolling or zooming. */
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Why a stroke drawn on the canvas wasn't added, over the canvas's top edge
+   (just below the 28px row of view toggles). */
+.stroke-message {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 80%;
+  padding: 8px 12px;
+  border: 1px solid #6a2a3a;
+  border-radius: 6px;
+  background: #2a0f18;
+  color: #ff8a9a;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+
+
+/* A parse or evaluation error, shown under the code editor. */
+.error-message {
+  flex-shrink: 0;
+  max-height: 30%;
+  overflow: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid #6a2a3a;
+  background: #2a0f18;
+  color: #ff8a9a;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Sliders overlaid along the bottom of the animation area. */
+.controls {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  max-width: calc(100% - 24px);
+  padding: 8px 14px;
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  background: rgba(15, 15, 30, 0.85);
+}
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: monospace;
+  font-size: 12px;
+  color: #b8a888;
+}
+.control input[type="range"] { width: 140px; accent-color: #89ddff; }
+.control-value { min-width: 3ch; text-align: right; color: #cfe3ff; }
+
+.drawing-select {
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.play-btn {
+  min-width: 64px;
+  padding: 3px 10px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #2a2a4a;
+  color: #e8d8b0;
+  font-family: monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+.play-btn:hover { background: #3a3a6a; }
+
+/* ── Light mode ─────────────────────────────────────────────────────────────
+   The .light class on .app recolours the page. The canvas's own colours (the
+   paths, grid, and preview) are set from app.gleam and canvas.mjs, and the
+   code editor's from editor_ffi.mjs. */
+
+.app.light { background: #ecebe4; color: #2b2b3a; }
+.app.light .code-col { background: #f4f3ee; border-right-color: #d4d4dc; }
+.app.light .code-header { background: #e8e8f0; border-bottom-color: #d4d4dc; }
+.app.light .code-title { color: #3a3550; }
+.app.light .code-editor { background: #fbfbf8; }
+
+.app.light .reference { background: #fbfbf8; border-color: #d4d4dc; }
+.app.light .reference-body { border-top-color: #d4d4dc; }
+.app.light .reference-summary { color: #6a6050; }
+.app.light .reference-summary:hover { color: #2b2b3a; }
+.app.light .reference-group-title { color: #5a5aa0; }
+.app.light .reference-sig { color: #1d5fa8; }
+.app.light .reference-desc { color: #6a7080; }
+
+.app.light .canvas-area { background: #f7f7f2; }
+.app.light .controls {
+  background: rgba(250, 250, 246, 0.9);
+  border-color: #d4d4dc;
+}
+.app.light .control { color: #6a6050; }
+.app.light .control input[type="range"] { accent-color: #1d5fa8; }
+.app.light .control-value { color: #1d3a5a; }
+
+.app.light .icon-btn,
+.app.light .drawing-select,
+.app.light .play-btn,
+.app.light .toggle-btn {
+  background: #e8e8f0;
+  color: #2b2b3a;
+  border-color: #c4c4d4;
+}
+.app.light .icon-btn:hover,
+.app.light .play-btn:hover,
+.app.light .toggle-btn:hover { background: #dcdce8; }
+.app.light .toggle-btn[aria-pressed="true"] { border-color: #1d5fa8; }
+
+.app.light .error-message {
+  background: #fdecef;
+  border-top-color: #e8a0ac;
+  color: #b4233a;
+}
+.app.light .stroke-message {
+  background: #fdecef;
+  border-color: #e8a0ac;
+  color: #b4233a;
+}
